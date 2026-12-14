@@ -1,4 +1,5 @@
 from tensorflow.keras.models import Sequential
+from tensorflow.keras.metrics import Recall, Precision
 from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense, Dropout
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
 from tensorflow.keras.callbacks import EarlyStopping
@@ -8,9 +9,11 @@ import numpy as np
 from sklearn.model_selection import train_test_split
 from matplotlib import pyplot as plt
 
+
 data_dir = "dataset"
 img_size = 128
 categories = os.listdir(data_dir)
+
 
 data = []
 for category in categories:
@@ -24,9 +27,11 @@ for category in categories:
         except Exception as e:
             pass
 
+
 X, y = zip(*data)
 X = np.array(X) / 255.0
 y = np.array(y)
+
 
 X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42, stratify=y)
 
@@ -39,6 +44,10 @@ datagen = ImageDataGenerator(
     horizontal_flip=True,
     fill_mode='nearest',
 )
+
+
+
+
 
 model = Sequential([
     Conv2D(16, (3, 3), activation='relu', input_shape=(img_size, img_size, 3)),
@@ -59,9 +68,10 @@ model = Sequential([
     Dense(1, activation='sigmoid')
 ])
 
+
 model.compile(optimizer='adam',
               loss='binary_crossentropy',
-              metrics=['accuracy'])
+              metrics=['accuracy', Recall(name='recall'), Precision(name='precision')])
 
 early_stopping = EarlyStopping(
     monitor='val_loss',
@@ -75,17 +85,47 @@ history = model.fit(datagen.flow(X_train, y_train, batch_size=32),
                     callbacks=[early_stopping]
                     )
 
-test_loss, test_accuracy = model.evaluate(X_test, y_test, verbose=1)
-print(f"Test loss: {test_loss}")
-print(f"Test accuracy: {test_accuracy}")
+results = model.evaluate(X_test, y_test, verbose=1)
+print(f"Test Loss: {results[0]:.4f}")
+print(f"Test Accuracy: {results[1]:.4f}")
+print(f"Test Recall: {results[2]:.4f}")
+print(f"Test Precision: {results[3]:.4f}")
 
 model.save("image_classification_model.keras")
-print("Model saved successfully.")
+print("Model başarıyla kaydedildi.")
 
+# 1. Training and validation accuracy
 plt.plot(history.history['accuracy'], label='Training Accuracy')
 plt.plot(history.history['val_accuracy'], label='Validation Accuracy')
 plt.xlabel('Epoch')
 plt.ylabel('Accuracy')
 plt.legend(loc='lower right')
 plt.title('Training and Validation Accuracy')
+plt.show()
+
+# 2. Training and validation loss
+plt.plot(history.history['loss'], label='Training Loss')
+plt.plot(history.history['val_loss'], label='Validation Loss')
+plt.xlabel('Epoch')
+plt.ylabel('Loss')
+plt.legend(loc='upper right')
+plt.title('Training and Validation Loss')
+plt.show()
+
+# 3. Training and validation recall
+plt.plot(history.history['recall'], label='Training Recall')
+plt.plot(history.history['val_recall'], label='Validation Recall')
+plt.xlabel('Epoch')
+plt.ylabel('Recall')
+plt.legend(loc='lower right')
+plt.title('Training and Validation Recall')
+plt.show()
+
+# 4. Training and validation precision
+plt.plot(history.history['precision'], label='Training Precision')
+plt.plot(history.history['val_precision'], label='Validation Precision')
+plt.xlabel('Epoch')
+plt.ylabel('Precision')
+plt.legend(loc='lower right')
+plt.title('Training and Validation Precision')
 plt.show()
