@@ -20,5 +20,8 @@ You are free to share, copy, and modify the datasets, provided that appropriate 
 
 The trained model achieved the following performance on the test set:
 
-- **Test Loss:** `0.0740`  
-- **Test Accuracy:** `97.08%`
+- **Test Loss:** `0.0869`
+- **Test Accuracy:** `96.98%`
+- **Test Recall:** `95.98%`
+- **Test Precision:** `97.84%`
+
